@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMO Companion - Project Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f5f7 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: #333;
+        }
+
+        .ios-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-height: 100vh;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: linear-gradient(180deg, #007AFF 0%, #0051D5 100%);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-bar .time {
+            flex: 1;
+            text-align: left;
+        }
+
+        .status-bar .battery {
+            width: 24px;
+            height: 12px;
+            border: 1.5px solid white;
+            border-radius: 2px;
+            padding: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .status-bar .battery::after {
+            content: '';
+            display: block;
+            width: 90%;
+            height: 100%;
+            background: white;
+            border-radius: 1px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(180deg, #f5f5f7 0%, #ffffff 100%);
+            padding: 16px;
+            border-bottom: 1px solid #e5e5e7;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 12px;
+            padding: 0 8px;
+        }
+
+        /* Cards */
+        .card {
+            background: #f5f5f7;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #e5e5e7;
+            transition: all 0.2s ease;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+            background: #efefef;
+        }
+
+        .card.blue {
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: white;
+            border: none;
+        }
+
+        .card.green {
+            background: linear-gradient(135deg, #34C759 0%, #1FA342 100%);
+            color: white;
+            border: none;
+        }
+
+        .card.orange {
+            background: linear-gradient(135deg, #FF9500 0%, #FF7D00 100%);
+            color: white;
+            border: none;
+        }
+
+        .card.red {
+            background: linear-gradient(135deg, #FF3B30 0%, #E80000 100%);
+            color: white;
+            border: none;
+        }
+
+        /* Card Content */
+        .card-label {
+            font-size: 13px;
+            opacity: 0.8;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            opacity: 0.7;
+            font-weight: 400;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid .card {
+            margin-bottom: 0;
+        }
+
+        .grid .card-value {
+            font-size: 24px;
+        }
+
+        /* Invoice List */
+        .invoice-item {
+            background: #f5f5f7;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e5e5e7;
+            transition: all 0.2s ease;
+        }
+
+        .invoice-item:active {
+            background: #efefef;
+            transform: scale(0.98);
+        }
+
+        .invoice-info {
+            flex: 1;
+        }
+
+        .invoice-id {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 4px;
+        }
+
+        .invoice-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .invoice-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #007AFF;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .button {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            outline: none;
+        }
+
+        .button.primary {
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: white;
+        }
+
+        .button.primary:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        .button.secondary {
+            background: #f5f5f7;
+            color: #007AFF;
+            border: 1px solid #e5e5e7;
+        }
+
+        .button.secondary:active {
+            transform: scale(0.95);
+            background: #efefef;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            border-top: 1px solid #e5e5e7;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 60px;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #999;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #007AFF;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            align-items: flex-end;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            border: none;
+            background: none;
+            padding: 0;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5e5e7;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge.pending {
+            background: #FFF3CD;
+            color: #996200;
+        }
+
+        .badge.paid {
+            background: #D4EDDA;
+            color: #155724;
+        }
+
+        .badge.overdue {
+            background: #F8D7DA;
+            color: #721C24;
+        }
+
+        /* Statistics */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        /* Project Elements */
+        .element-item {
+            background: #f5f5f7;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid #007AFF;
+        }
+
+        .element-icon {
+            font-size: 20px;
+            width: 32px;
+            text-align: center;
+        }
+
+        .element-details {
+            flex: 1;
+        }
+
+        .element-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 2px;
+        }
+
+        .element-status {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .element-progress {
+            width: 100%;
+            height: 4px;
+            background: #e5e5e7;
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .element-progress-bar {
+            height: 100%;
+            background: #007AFF;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="ios-container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="time" id="time">9:41</span>
+            <span>PMO Companion</span>
+            <div class="battery"></div>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">Dashboard</div>
+            <div class="header-subtitle" id="projectName">9 Turnbull Court Project</div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Project Summary Cards -->
+            <div class="section">
+                <div class="grid">
+                    <div class="card blue" id="budgetCard">
+                        <div class="card-label">Budget</div>
+                        <div class="card-value" id="budgetAmount">$250K</div>
+                        <div class="card-subtitle">Total Allocated</div>
+                    </div>
+                    <div class="card green" id="spentCard">
+                        <div class="card-label">Spent</div>
+                        <div class="card-value" id="spentAmount">$142K</div>
+                        <div class="card-subtitle">43% of Budget</div>
+                    </div>
+                </div>
+                <div class="grid" style="margin-top: 12px;">
+                    <div class="card orange" id="invoicesCard">
+                        <div class="card-label">Invoices</div>
+                        <div class="card-value" id="invoiceCount">18</div>
+                        <div class="card-subtitle">This Period</div>
+                    </div>
+                    <div class="card red" id="taskCard">
+                        <div class="card-label">Remaining</div>
+                        <div class="card-value" id="remainingBudget">$108K</div>
+                        <div class="card-subtitle">Budget Left</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section">
+                <div class="section-title">Quick Actions</div>
+                <div class="button-group">
+                    <button class="button primary" onclick="openAddInvoice()">+ Add Invoice</button>
+                    <button class="button secondary" onclick="openAdjustBudget()">⚙️ Adjust Budget</button>
+                </div>
+            </div>
+
+            <!-- Recent Invoices -->
+            <div class="section">
+                <div class="section-title">Recent Invoices</div>
+                <div id="invoicesList">
+                    <div class="invoice-item">
+                        <div class="invoice-info">
+                            <div class="invoice-id">INV-2024-001</div>
+                            <div class="invoice-date">Aug 5, 2024</div>
+                        </div>
+                        <div class="invoice-amount">$8,500</div>
+                    </div>
+                    <div class="invoice-item">
+                        <div class="invoice-info">
+                            <div class="invoice-id">INV-2024-002</div>
+                            <div class="invoice-date">Aug 3, 2024</div>
+                        </div>
+                        <div class="invoice-amount">$12,300</div>
+                    </div>
+                    <div class="invoice-item">
+                        <div class="invoice-info">
+                            <div class="invoice-id">INV-2024-003</div>
+                            <div class="invoice-date">Jul 31, 2024</div>
+                        </div>
+                        <div class="invoice-amount">$6,200</div>
+                    </div>
+                </div>
+                <button class="button secondary" style="width: 100%; margin-top: 12px;" onclick="viewAllInvoices()">View All Invoices</button>
+            </div>
+
+            <!-- Project Elements -->
+            <div class="section">
+                <div class="section-title">Project Elements</div>
+                <div id="elementsList">
+                    <div class="element-item">
+                        <div class="element-icon">🏗️</div>
+                        <div class="element-details">
+                            <div class="element-title">Foundation & Excavation</div>
+                            <div class="element-status">85% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 85%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="element-item">
+                        <div class="element-icon">🧱</div>
+                        <div class="element-details">
+                            <div class="element-title">Structural Works</div>
+                            <div class="element-status">60% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 60%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="element-item">
+                        <div class="element-icon">💡</div>
+                        <div class="element-details">
+                            <div class="element-title">Electrical Installation</div>
+                            <div class="element-status">35% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 35%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="element-item">
+                        <div class="element-icon">🚿</div>
+                        <div class="element-details">
+                            <div class="element-title">Plumbing & HVAC</div>
+                            <div class="element-status">25% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 25%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('dashboard')">
+                <div class="nav-icon">📊</div>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('invoices')">
+                <div class="nav-icon">📄</div>
+                <span>Invoices</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('budget')">
+                <div class="nav-icon">💰</div>
+                <span>Budget</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('tasks')">
+                <div class="nav-icon">✓</div>
+                <span>Tasks</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Invoice Modal -->
+    <div class="modal" id="addInvoiceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Add Invoice</span>
+                <button class="modal-close" onclick="closeModal('addInvoiceModal')">✕</button>
+            </div>
+            <form onsubmit="handleAddInvoice(event)">
+                <div class="form-group">
+                    <label class="form-label">Invoice Number</label>
+                    <input type="text" class="form-input" placeholder="INV-2024-004" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" placeholder="Enter amount" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" class="form-input" placeholder="Invoice description" required>
+                </div>
+                <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Add Invoice</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Adjust Budget Modal -->
+    <div class="modal" id="adjustBudgetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Adjust Budget</span>
+                <button class="modal-close" onclick="closeModal('adjustBudgetModal')">✕</button>
+            </div>
+            <form onsubmit="handleAdjustBudget(event)">
+                <div class="form-group">
+                    <label class="form-label">Current Budget</label>
+                    <div class="form-input" style="background: #f5f5f7; cursor: default;">$250,000</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Adjustment Type</label>
+                    <select class="form-input" id="adjustmentType" onchange="updateAdjustmentUI()">
+                        <option value="increase">Increase Budget</option>
+                        <option value="decrease">Decrease Budget</option>
+                        <option value="set">Set New Budget</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" placeholder="Enter amount" step="0.01" id="adjustmentAmount" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason</label>
+                    <input type="text" class="form-input" placeholder="Reason for adjustment" required>
+                </div>
+                <div class="form-group" id="approvalGroup">
+                    <label class="form-label">Requires Approval?</label>
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                        <label style="flex: 1; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="approval" value="yes"> Yes
+                        </label>
+                        <label style="flex: 1; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="approval" value="no" checked> No
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Update Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // PMO Companion Dashboard - Support Functions
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            initializeData();
+            setInterval(updateTime, 60000); // Update time every minute
+        });
+
+        // Update time in status bar
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('time').textContent = `${hours}:${minutes}`;
+        }
+
+        // Initialize project data
+        const projectData = {
+            name: '9 Turnbull Court Project',
+            budget: 250000,
+            spent: 142000,
+            invoices: [
+                { id: 'INV-2024-001', date: 'Aug 5, 2024', amount: 8500, status: 'paid' },
+                { id: 'INV-2024-002', date: 'Aug 3, 2024', amount: 12300, status: 'paid' },
+                { id: 'INV-2024-003', date: 'Jul 31, 2024', amount: 6200, status: 'pending' },
+                { id: 'INV-2024-004', date: 'Jul 28, 2024', amount: 9800, status: 'paid' },
+                { id: 'INV-2024-005', date: 'Jul 25, 2024', amount: 15000, status: 'paid' },
+                { id: 'INV-2024-006', date: 'Jul 22, 2024', amount: 7600, status: 'pending' },
+                { id: 'INV-2024-007', date: 'Jul 19, 2024', amount: 11200, status: 'paid' },
+                { id: 'INV-2024-008', date: 'Jul 16, 2024', amount: 8900, status: 'paid' },
+                { id: 'INV-2024-009', date: 'Jul 13, 2024', amount: 13400, status: 'paid' },
+                { id: 'INV-2024-010', date: 'Jul 10, 2024', amount: 9200, status: 'overdue' }
+            ],
+            elements: [
+                { id: 1, name: 'Foundation & Excavation', icon: '🏗️', progress: 85, status: 'On Track' },
+                { id: 2, name: 'Structural Works', icon: '🧱', progress: 60, status: 'On Track' },
+                { id: 3, name: 'Electrical Installation', icon: '💡', progress: 35, status: 'At Risk' },
+                { id: 4, name: 'Plumbing & HVAC', icon: '🚿', progress: 25, status: 'On Track' },
+                { id: 5, name: 'Interior Finishes', icon: '🎨', progress: 0, status: 'Pending' },
+                { id: 6, name: 'Landscaping', icon: '🌳', progress: 0, status: 'Pending' }
+            ]
+        };
+
+        function initializeData() {
+            updateProjectMetrics();
+            renderInvoices();
+        }
+
+        // Update project metrics on dashboard
+        function updateProjectMetrics() {
+            const budget = projectData.budget;
+            const spent = projectData.spent;
+            const remaining = budget - spent;
+            const percentage = Math.round((spent / budget) * 100);
+
+            document.getElementById('projectName').textContent = projectData.name;
+            document.getElementById('budgetAmount').textContent = formatCurrency(budget);
+            document.getElementById('spentAmount').textContent = formatCurrency(spent);
+            document.getElementById('remainingBudget').textContent = formatCurrency(remaining);
+            document.getElementById('invoiceCount').textContent = projectData.invoices.length;
+
+            // Update the spent card subtitle
+            document.querySelector('#spentCard .card-subtitle').textContent = `${percentage}% of Budget`;
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '$' + (amount / 1000).toFixed(0) + 'K';
+        }
+
+        // Render invoices list
+        function renderInvoices() {
+            const invoicesList = document.getElementById('invoicesList');
+            invoicesList.innerHTML = '';
+
+            // Show only first 3 invoices
+            projectData.invoices.slice(0, 3).forEach(invoice => {
+                const invoiceItem = document.createElement('div');
+                invoiceItem.className = 'invoice-item';
+                invoiceItem.innerHTML = `
+                    <div class="invoice-info">
+                        <div class="invoice-id">${invoice.id}</div>
+                        <div class="invoice-date">${invoice.date}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="badge ${invoice.status}">${capitalizeFirst(invoice.status)}</span>
+                        <div class="invoice-amount">${formatCurrencyFull(invoice.amount)}</div>
+                    </div>
+                `;
+                invoiceItem.style.cursor = 'pointer';
+                invoiceItem.onclick = () => showInvoiceDetails(invoice);
+                invoicesList.appendChild(invoiceItem);
+            });
+
+            // Add view all button
+            const viewAllBtn = document.createElement('button');
+            viewAllBtn.className = 'button secondary';
+            viewAllBtn.style.width = '100%';
+            viewAllBtn.style.marginTop = '12px';
+            viewAllBtn.textContent = 'View All Invoices';
+            viewAllBtn.onclick = viewAllInvoices;
+            invoicesList.appendChild(viewAllBtn);
+        }
+
+        // Format currency in full
+        function formatCurrencyFull(amount) {
+            return '$' + amount.toLocaleString();
+        }
+
+        // Capitalize first letter
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Modal Functions
+        function openAddInvoice() {
+            document.getElementById('addInvoiceModal').classList.add('active');
+        }
+
+        function openAdjustBudget() {
+            document.getElementById('adjustBudgetModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modals = document.querySelectorAll('.modal.active');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Handle add invoice form submission
+        function handleAddInvoice(event) {
+            event.preventDefault();
+            const form = event.target;
+            const invoiceNumber = form.elements[0].value;
+            const amount = parseFloat(form.elements[1].value);
+            const date = form.elements[2].value;
+            const description = form.elements[3].value;
+
+            // Add new invoice to data
+            const newInvoice = {
+                id: invoiceNumber,
+                date: new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
+                amount: amount,
+                status: 'pending'
+            };
+
+            projectData.invoices.unshift(newInvoice);
+            projectData.spent += amount;
+
+            // Reset form and close modal
+            form.reset();
+            closeModal('addInvoiceModal');
+
+            // Update display
+            updateProjectMetrics();
+            renderInvoices();
+
+            // Show success message
+            showNotification(`Invoice ${invoiceNumber} added successfully!`, 'success');
+        }
+
+        // Handle budget adjustment
+        function handleAdjustBudget(event) {
+            event.preventDefault();
+            const form = event.target;
+            const adjustmentType = document.getElementById('adjustmentType').value;
+            const amount = parseFloat(document.getElementById('adjustmentAmount').value);
+            const reason = form.elements[3].value;
+            const requiresApproval = document.querySelector('input[name="approval"]:checked').value === 'yes';
+
+            let newBudget = projectData.budget;
+
+            if (adjustmentType === 'increase') {
+                newBudget += amount;
+            } else if (adjustmentType === 'decrease') {
+                newBudget -= amount;
+            } else if (adjustmentType === 'set') {
+                newBudget = amount;
+            }
+
+            const oldBudget = projectData.budget;
+            projectData.budget = newBudget;
+
+            // Reset form and close modal
+            form.reset();
+            closeModal('adjustBudgetModal');
+
+            // Update display
+            updateProjectMetrics();
+
+            // Show success message
+            const change = newBudget - oldBudget;
+            const changeStr = change > 0 ? `+${formatCurrencyFull(change)}` : formatCurrencyFull(change);
+            showNotification(
+                `Budget adjusted: ${changeStr} (${requiresApproval ? 'Pending Approval' : 'Approved'})`,
+                requiresApproval ? 'warning' : 'success'
+            );
+        }
+
+        // Update adjustment UI based on selection
+        function updateAdjustmentUI() {
+            const type = document.getElementById('adjustmentType').value;
+            const amountInput = document.getElementById('adjustmentAmount');
+
+            if (type === 'increase') {
+                amountInput.placeholder = 'Enter amount to increase';
+            } else if (type === 'decrease') {
+                amountInput.placeholder = 'Enter amount to decrease';
+            } else {
+                amountInput.placeholder = 'Enter new budget amount';
+            }
+        }
+
+        // Show invoice details
+        function showInvoiceDetails(invoice) {
+            alert(`Invoice: ${invoice.id}\nAmount: ${formatCurrencyFull(invoice.amount)}\nDate: ${invoice.date}\nStatus: ${capitalizeFirst(invoice.status)}`);
+        }
+
+        // View all invoices
+        function viewAllInvoices() {
+            let invoiceList = 'All Invoices:\n\n';
+            projectData.invoices.forEach(inv => {
+                invoiceList += `${inv.id} - ${formatCurrencyFull(inv.amount)} - ${inv.status.toUpperCase()}\n`;
+            });
+            alert(invoiceList);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 40px;
+                left: 50%;
+                transform: translateX(-50%);
+                max-width: 400px;
+                width: calc(100% - 32px);
+                padding: 12px 16px;
+                border-radius: 12px;
+                font-size: 14px;
+                font-weight: 500;
+                z-index: 2000;
+                animation: slideDown 0.3s ease;
+            `;
+
+            if (type === 'success') {
+                notification.style.background = '#34C759';
+                notification.style.color = 'white';
+            } else if (type === 'warning') {
+                notification.style.background = '#FF9500';
+                notification.style.color = 'white';
+            } else {
+                notification.style.background = '#007AFF';
+                notification.style.color = 'white';
+            }
+
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from {
+                    transform: translateX(-50%) translateY(-100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(-50%) translateY(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideUp {
+                from {
+                    transform: translateX(-50%) translateY(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(-50%) translateY(-100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // In a full app, this would switch between different content sections
+            switch(tabName) {
+                case 'dashboard':
+                    showNotification('Dashboard view active');
+                    break;
+                case 'invoices':
+                    showNotification('Showing all invoices');
+                    break;
+                case 'budget':
+                    showNotification('Budget analysis view');
+                    break;
+                case 'tasks':
+                    showNotification('Showing project tasks');
+                    break;
+            }
+        }
+
+        // Select element handler (for future enhancement)
+        function selectElement(elementId) {
+            const element = projectData.elements.find(el => el.id === elementId);
+            if (element) {
+                alert(`Element: ${element.name}\nProgress: ${element.progress}%\nStatus: ${element.status}`);
+            }
+        }
+
+        // Export data function
+        function exportProjectData() {
+            const dataStr = JSON.stringify(projectData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'project-data.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            showNotification('Project data exported');
+        }
+
+        // Import data function
+        function importProjectData(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    projectData.name = importedData.name || projectData.name;
+                    projectData.budget = importedData.budget || projectData.budget;
+                    projectData.spent = importedData.spent || projectData.spent;
+                    projectData.invoices = importedData.invoices || projectData.invoices;
+                    projectData.elements = importedData.elements || projectData.elements;
+
+                    updateProjectMetrics();
+                    renderInvoices();
+                    showNotification('Project data imported successfully', 'success');
+                } catch (error) {
+                    showNotification('Error importing data', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
