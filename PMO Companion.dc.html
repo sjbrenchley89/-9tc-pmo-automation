@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMO Companion - Project Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f5f7 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: #333;
+        }
+
+        .ios-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-height: 100vh;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: linear-gradient(180deg, #007AFF 0%, #0051D5 100%);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-bar .time {
+            flex: 1;
+            text-align: left;
+        }
+
+        .status-bar .battery {
+            width: 24px;
+            height: 12px;
+            border: 1.5px solid white;
+            border-radius: 2px;
+            padding: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .status-bar .battery::after {
+            content: '';
+            display: block;
+            width: 90%;
+            height: 100%;
+            background: white;
+            border-radius: 1px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(180deg, #f5f5f7 0%, #ffffff 100%);
+            padding: 16px;
+            border-bottom: 1px solid #e5e5e7;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 12px;
+            padding: 0 8px;
+        }
+
+        /* Cards */
+        .card {
+            background: #f5f5f7;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #e5e5e7;
+            transition: all 0.2s ease;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+            background: #efefef;
+        }
+
+        .card.blue {
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: white;
+            border: none;
+        }
+
+        .card.green {
+            background: linear-gradient(135deg, #34C759 0%, #1FA342 100%);
+            color: white;
+            border: none;
+        }
+
+        .card.orange {
+            background: linear-gradient(135deg, #FF9500 0%, #FF7D00 100%);
+            color: white;
+            border: none;
+        }
+
+        .card.red {
+            background: linear-gradient(135deg, #FF3B30 0%, #E80000 100%);
+            color: white;
+            border: none;
+        }
+
+        /* Card Content */
+        .card-label {
+            font-size: 13px;
+            opacity: 0.8;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            opacity: 0.7;
+            font-weight: 400;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid .card {
+            margin-bottom: 0;
+        }
+
+        .grid .card-value {
+            font-size: 24px;
+        }
+
+        /* Invoice List */
+        .invoice-item {
+            background: #f5f5f7;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e5e5e7;
+            transition: all 0.2s ease;
+        }
+
+        .invoice-item:active {
+            background: #efefef;
+            transform: scale(0.98);
+        }
+
+        .invoice-info {
+            flex: 1;
+        }
+
+        .invoice-id {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 4px;
+        }
+
+        .invoice-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .invoice-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #007AFF;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .button {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            outline: none;
+        }
+
+        .button.primary {
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: white;
+        }
+
+        .button.primary:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        .button.secondary {
+            background: #f5f5f7;
+            color: #007AFF;
+            border: 1px solid #e5e5e7;
+        }
+
+        .button.secondary:active {
+            transform: scale(0.95);
+            background: #efefef;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            border-top: 1px solid #e5e5e7;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 60px;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #999;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #007AFF;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            align-items: flex-end;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            border: none;
+            background: none;
+            padding: 0;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5e5e7;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge.pending {
+            background: #FFF3CD;
+            color: #996200;
+        }
+
+        .badge.paid {
+            background: #D4EDDA;
+            color: #155724;
+        }
+
+        .badge.overdue {
+            background: #F8D7DA;
+            color: #721C24;
+        }
+
+        /* Statistics */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        /* Project Elements */
+        .element-item {
+            background: #f5f5f7;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid #007AFF;
+        }
+
+        .element-icon {
+            font-size: 20px;
+            width: 32px;
+            text-align: center;
+        }
+
+        .element-details {
+            flex: 1;
+        }
+
+        .element-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 2px;
+        }
+
+        .element-status {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .element-progress {
+            width: 100%;
+            height: 4px;
+            background: #e5e5e7;
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .element-progress-bar {
+            height: 100%;
+            background: #007AFF;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="ios-container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="time" id="time">9:41</span>
+            <span>PMO Companion</span>
+            <div class="battery"></div>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">Dashboard</div>
+            <div class="header-subtitle" id="projectName">9 Turnbull Court Project</div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Project Summary Cards -->
+            <div class="section">
+                <div class="grid">
+                    <div class="card blue" id="budgetCard">
+                        <div class="card-label">Budget</div>
+                        <div class="card-value" id="budgetAmount">$250K</div>
+                        <div class="card-subtitle">Total Allocated</div>
+                    </div>
+                    <div class="card green" id="spentCard">
+                        <div class="card-label">Spent</div>
+                        <div class="card-value" id="spentAmount">$142K</div>
+                        <div class="card-subtitle">43% of Budget</div>
+                    </div>
+                </div>
+                <div class="grid" style="margin-top: 12px;">
+                    <div class="card orange" id="invoicesCard">
+                        <div class="card-label">Invoices</div>
+                        <div class="card-value" id="invoiceCount">18</div>
+                        <div class="card-subtitle">This Period</div>
+                    </div>
+                    <div class="card red" id="taskCard">
+                        <div class="card-label">Remaining</div>
+                        <div class="card-value" id="remainingBudget">$108K</div>
+                        <div class="card-subtitle">Budget Left</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section">
+                <div class="section-title">Quick Actions</div>
+                <div class="button-group">
+                    <button class="button primary" onclick="openAddInvoice()">+ Add Invoice</button>
+                    <button class="button secondary" onclick="openAdjustBudget()">⚙️ Adjust Budget</button>
+                </div>
+            </div>
+
+            <!-- Recent Invoices -->
+            <div class="section">
+                <div class="section-title">Recent Invoices</div>
+                <div id="invoicesList">
+                    <div class="invoice-item">
+                        <div class="invoice-info">
+                            <div class="invoice-id">INV-2024-001</div>
+                            <div class="invoice-date">Aug 5, 2024</div>
+                        </div>
+                        <div class="invoice-amount">$8,500</div>
+                    </div>
+                    <div class="invoice-item">
+                        <div class="invoice-info">
+                            <div class="invoice-id">INV-2024-002</div>
+                            <div class="invoice-date">Aug 3, 2024</div>
+                        </div>
+                        <div class="invoice-amount">$12,300</div>
+                    </div>
+                    <div class="invoice-item">
+                        <div class="invoice-info">
+                            <div class="invoice-id">INV-2024-003</div>
+                            <div class="invoice-date">Jul 31, 2024</div>
+                        </div>
+                        <div class="invoice-amount">$6,200</div>
+                    </div>
+                </div>
+                <button class="button secondary" style="width: 100%; margin-top: 12px;" onclick="viewAllInvoices()">View All Invoices</button>
+            </div>
+
+            <!-- Project Elements -->
+            <div class="section">
+                <div class="section-title">Project Elements</div>
+                <div id="elementsList">
+                    <div class="element-item">
+                        <div class="element-icon">🏗️</div>
+                        <div class="element-details">
+                            <div class="element-title">Foundation & Excavation</div>
+                            <div class="element-status">85% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 85%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="element-item">
+                        <div class="element-icon">🧱</div>
+                        <div class="element-details">
+                            <div class="element-title">Structural Works</div>
+                            <div class="element-status">60% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 60%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="element-item">
+                        <div class="element-icon">💡</div>
+                        <div class="element-details">
+                            <div class="element-title">Electrical Installation</div>
+                            <div class="element-status">35% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 35%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="element-item">
+                        <div class="element-icon">🚿</div>
+                        <div class="element-details">
+                            <div class="element-title">Plumbing & HVAC</div>
+                            <div class="element-status">25% Complete</div>
+                            <div class="element-progress">
+                                <div class="element-progress-bar" style="width: 25%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('dashboard')">
+                <div class="nav-icon">📊</div>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('invoices')">
+                <div class="nav-icon">📄</div>
+                <span>Invoices</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('budget')">
+                <div class="nav-icon">💰</div>
+                <span>Budget</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('tasks')">
+                <div class="nav-icon">✓</div>
+                <span>Tasks</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Invoice Modal -->
+    <div class="modal" id="addInvoiceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Add Invoice</span>
+                <button class="modal-close" onclick="closeModal('addInvoiceModal')">✕</button>
+            </div>
+            <form onsubmit="handleAddInvoice(event)">
+                <div class="form-group">
+                    <label class="form-label">Invoice Number</label>
+                    <input type="text" class="form-input" placeholder="INV-2024-004" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" placeholder="Enter amount" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" class="form-input" placeholder="Invoice description" required>
+                </div>
+                <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Add Invoice</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Adjust Budget Modal -->
+    <div class="modal" id="adjustBudgetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Adjust Budget</span>
+                <button class="modal-close" onclick="closeModal('adjustBudgetModal')">✕</button>
+            </div>
+            <form onsubmit="handleAdjustBudget(event)">
+                <div class="form-group">
+                    <label class="form-label">Current Budget</label>
+                    <div class="form-input" style="background: #f5f5f7; cursor: default;">$250,000</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Adjustment Type</label>
+                    <select class="form-input" id="adjustmentType" onchange="updateAdjustmentUI()">
+                        <option value="increase">Increase Budget</option>
+                        <option value="decrease">Decrease Budget</option>
+                        <option value="set">Set New Budget</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" placeholder="Enter amount" step="0.01" id="adjustmentAmount" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason</label>
+                    <input type="text" class="form-input" placeholder="Reason for adjustment" required>
+                </div>
+                <div class="form-group" id="approvalGroup">
+                    <label class="form-label">Requires Approval?</label>
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                        <label style="flex: 1; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="approval" value="yes"> Yes
+                        </label>
+                        <label style="flex: 1; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="approval" value="no" checked> No
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="button primary" style="width: 100%; margin-top: 20px;">Update Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="support.js"></script>
+</body>
+</html>
